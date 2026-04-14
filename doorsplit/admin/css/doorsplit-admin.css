@@ -1,0 +1,318 @@
+/* ── DoorSplit Admin Styles ──────────────────────────────────── */
+
+:root {
+	--ds-primary: #c0502d;
+	--ds-primary-hover: #a3432a;
+	--ds-surface: #fff;
+	--ds-border: #dcdcde;
+	--ds-text: #1d2327;
+	--ds-text-muted: #646970;
+	--ds-success: #00a32a;
+	--ds-danger: #d63638;
+	--ds-radius: 8px;
+}
+
+/* Header */
+.doorsplit-header {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 24px;
+}
+
+.doorsplit-header__icon {
+	width: 40px;
+	height: 40px;
+	border-radius: 6px;
+}
+
+.doorsplit-header h1 {
+	font-size: 24px;
+	font-weight: 600;
+	margin: 0;
+	padding: 0;
+}
+
+/* Cards */
+.doorsplit-card {
+	background: var(--ds-surface);
+	border: 1px solid var(--ds-border);
+	border-radius: var(--ds-radius);
+	padding: 24px;
+	margin-bottom: 20px;
+}
+
+.doorsplit-card__header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 16px;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.doorsplit-card__header h2 {
+	margin: 0;
+	padding: 0;
+}
+
+.doorsplit-card__header-actions {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+}
+
+/* Tabs */
+.doorsplit-tabs {
+	display: flex;
+	gap: 0;
+	border-bottom: 2px solid var(--ds-border);
+	margin-bottom: 20px;
+}
+
+.doorsplit-tab {
+	padding: 10px 20px;
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--ds-text-muted);
+	background: none;
+	border: none;
+	border-bottom: 2px solid transparent;
+	margin-bottom: -2px;
+	cursor: pointer;
+	transition: color 0.15s, border-color 0.15s;
+}
+
+.doorsplit-tab:hover {
+	color: var(--ds-text);
+}
+
+.doorsplit-tab.active {
+	color: var(--ds-primary);
+	border-bottom-color: var(--ds-primary);
+}
+
+/* Panels */
+.doorsplit-panel {
+	display: none;
+}
+
+.doorsplit-panel.active {
+	display: block;
+}
+
+/* List / Table items */
+.doorsplit-list {
+	min-height: 60px;
+}
+
+.doorsplit-list-item {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 14px 0;
+	border-bottom: 1px solid var(--ds-border);
+	gap: 12px;
+}
+
+.doorsplit-list-item:last-child {
+	border-bottom: none;
+}
+
+.doorsplit-list-item__info {
+	flex: 1;
+	min-width: 0;
+}
+
+.doorsplit-list-item__title {
+	font-weight: 600;
+	font-size: 15px;
+	margin: 0 0 2px;
+}
+
+.doorsplit-list-item__meta {
+	color: var(--ds-text-muted);
+	font-size: 13px;
+}
+
+.doorsplit-list-item__actions {
+	display: flex;
+	gap: 6px;
+	flex-shrink: 0;
+}
+
+/* Badges */
+.doorsplit-badge {
+	display: inline-block;
+	padding: 2px 8px;
+	font-size: 12px;
+	font-weight: 500;
+	border-radius: 4px;
+	text-transform: capitalize;
+}
+
+.doorsplit-badge--draft      { background: #f0f0f1; color: #646970; }
+.doorsplit-badge--published  { background: #eafaef; color: #00a32a; }
+.doorsplit-badge--cancelled  { background: #fce4e4; color: #d63638; }
+.doorsplit-badge--completed  { background: #e7f3ff; color: #2271b1; }
+
+.doorsplit-badge--band       { background: #f5e6ff; color: #7c3aed; }
+.doorsplit-badge--venue      { background: #e0f7fa; color: #00838f; }
+.doorsplit-badge--promoter   { background: #fff3e0; color: #e65100; }
+.doorsplit-badge--company    { background: #e3f2fd; color: #1565c0; }
+.doorsplit-badge--other      { background: #f0f0f1; color: #646970; }
+
+/* Forms */
+.doorsplit-form {}
+
+.doorsplit-field {
+	margin-bottom: 16px;
+}
+
+.doorsplit-field label {
+	display: block;
+	font-weight: 500;
+	margin-bottom: 4px;
+	font-size: 13px;
+}
+
+.doorsplit-field input,
+.doorsplit-field select,
+.doorsplit-field textarea {
+	width: 100%;
+	max-width: 100%;
+}
+
+.doorsplit-row {
+	display: flex;
+	gap: 16px;
+	flex-wrap: wrap;
+}
+
+.doorsplit-row > .doorsplit-field {
+	flex: 1;
+	min-width: 140px;
+}
+
+.doorsplit-field--grow {
+	flex: 2 !important;
+}
+
+.doorsplit-form__actions {
+	display: flex;
+	gap: 8px;
+	margin-top: 16px;
+}
+
+.doorsplit-details {
+	margin: 16px 0;
+	padding: 12px 16px;
+	border: 1px solid var(--ds-border);
+	border-radius: var(--ds-radius);
+}
+
+.doorsplit-details summary {
+	cursor: pointer;
+	font-weight: 500;
+	font-size: 14px;
+	color: var(--ds-text-muted);
+}
+
+.doorsplit-details[open] summary {
+	margin-bottom: 12px;
+}
+
+/* Loading / empty */
+.doorsplit-loading,
+.doorsplit-empty {
+	color: var(--ds-text-muted);
+	font-style: italic;
+	padding: 12px 0;
+}
+
+/* Notices */
+.doorsplit-notice {
+	padding: 10px 16px;
+	border-radius: 4px;
+	margin-bottom: 16px;
+	font-size: 14px;
+}
+
+.doorsplit-notice--success {
+	background: #eafaef;
+	color: #00681a;
+	border: 1px solid #b8e6c8;
+}
+
+.doorsplit-notice--error {
+	background: #fce4e4;
+	color: #8b0000;
+	border: 1px solid #f5b8b8;
+}
+
+/* Code blocks */
+.doorsplit-code-group {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 16px;
+	flex-wrap: wrap;
+}
+
+.doorsplit-code {
+	display: inline-block;
+	background: #f0f0f1;
+	padding: 8px 14px;
+	border-radius: 4px;
+	font-family: Consolas, Monaco, monospace;
+	font-size: 13px;
+	user-select: all;
+}
+
+.doorsplit-copy-btn {
+	flex-shrink: 0;
+}
+
+/* Account info */
+.doorsplit-account-row {
+	display: flex;
+	gap: 8px;
+	margin-bottom: 6px;
+	font-size: 14px;
+}
+
+.doorsplit-account-row strong {
+	min-width: 90px;
+}
+
+/* Utility */
+.hidden {
+	display: none !important;
+}
+
+/* Login container */
+#doorsplit-login-container {
+	margin: 20px 0;
+	min-height: 100px;
+}
+
+#doorsplit-login-status {
+	color: var(--ds-danger);
+	font-weight: 500;
+}
+
+/* Override WP button to use DS branding where appropriate */
+.doorsplit-wrap .button-primary {
+	background: var(--ds-primary);
+	border-color: var(--ds-primary);
+}
+
+.doorsplit-wrap .button-primary:hover,
+.doorsplit-wrap .button-primary:focus {
+	background: var(--ds-primary-hover);
+	border-color: var(--ds-primary-hover);
+}
+
+.doorsplit-wrap .button-link-delete {
+	color: var(--ds-danger);
+}

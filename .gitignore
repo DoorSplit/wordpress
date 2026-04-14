@@ -1,0 +1,17 @@
+# Internal reference files (API specs, Postman collections, etc.)
+reference/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# WordPress local dev
+wp-content/
+*.sql
+*.sql.gz
