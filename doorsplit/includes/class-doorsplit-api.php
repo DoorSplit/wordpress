@@ -207,6 +207,23 @@ class DoorSplit_API {
 		return self::request( 'DELETE', '/events/' . rawurlencode( $event_id ) );
 	}
 
+	// Widget Configurations
+	public static function list_widget_configs( $org_id ) {
+		return self::request( 'GET', '/organizations/' . rawurlencode( $org_id ) . '/widget-configs' );
+	}
+
+	public static function create_widget_config( $org_id, $data ) {
+		return self::request( 'POST', '/organizations/' . rawurlencode( $org_id ) . '/widget-configs', $data );
+	}
+
+	public static function update_widget_config( $org_id, $config_id, $data ) {
+		return self::request( 'PUT', '/organizations/' . rawurlencode( $org_id ) . '/widget-configs/' . rawurlencode( $config_id ), $data );
+	}
+
+	public static function delete_widget_config( $org_id, $config_id ) {
+		return self::request( 'DELETE', '/organizations/' . rawurlencode( $org_id ) . '/widget-configs/' . rawurlencode( $config_id ) );
+	}
+
 	// User profile
 	public static function get_me() {
 		return self::request( 'GET', '/users/me' );

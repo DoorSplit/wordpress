@@ -377,27 +377,203 @@ class DoorSplit_Admin {
 
 				<!-- Embed Widget -->
 				<div class="doorsplit-panel" id="doorsplit-panel-embed" role="tabpanel">
+
+					<!-- Saved Widget Configurations -->
 					<div class="doorsplit-card">
-						<h2><?php esc_html_e( 'Embed Events on Your Site', 'doorsplit' ); ?></h2>
-						<p><?php esc_html_e( 'Use the shortcode below to display upcoming DoorSplit events on any page or post. Each event card includes a link for visitors to purchase tickets.', 'doorsplit' ); ?></p>
+						<div class="doorsplit-card__header">
+							<h2><?php esc_html_e( 'Widget Configurations', 'doorsplit' ); ?></h2>
+							<div class="doorsplit-card__header-actions">
+								<select id="doorsplit-wc-org-select">
+									<option value=""><?php esc_html_e( '— Select organization —', 'doorsplit' ); ?></option>
+								</select>
+								<button class="button button-primary" id="doorsplit-wc-create-btn" disabled>
+									<?php esc_html_e( '+ New Configuration', 'doorsplit' ); ?>
+								</button>
+							</div>
+						</div>
+						<p class="description"><?php esc_html_e( 'Save up to 3 widget configurations per organization. Each stores layout, theme, and color settings that you can reuse across your site.', 'doorsplit' ); ?></p>
+						<div id="doorsplit-wc-list" class="doorsplit-list">
+							<p class="doorsplit-empty"><?php esc_html_e( 'Select an organization to view its widget configurations.', 'doorsplit' ); ?></p>
+						</div>
+					</div>
 
-						<h3><?php esc_html_e( 'Show All Events for an Organization', 'doorsplit' ); ?></h3>
-						<div class="doorsplit-code-group">
-							<label for="embed-org-select"><?php esc_html_e( 'Select organization:', 'doorsplit' ); ?></label>
-							<select id="embed-org-select"></select>
-							<code id="embed-org-shortcode" class="doorsplit-code">[doorsplit_events org_id=""]</code>
-							<button type="button" class="button doorsplit-copy-btn" data-target="embed-org-shortcode"><?php esc_html_e( 'Copy', 'doorsplit' ); ?></button>
+					<!-- Widget Config Form -->
+					<div class="doorsplit-card hidden" id="doorsplit-wc-form-card">
+						<h2 id="doorsplit-wc-form-title"><?php esc_html_e( 'New Widget Configuration', 'doorsplit' ); ?></h2>
+						<form id="doorsplit-wc-form" class="doorsplit-form">
+							<input type="hidden" name="wc_config_id" />
+							<input type="hidden" name="wc_org_id" />
+							<div class="doorsplit-field">
+								<label for="wc-name"><?php esc_html_e( 'Configuration Name', 'doorsplit' ); ?></label>
+								<input type="text" id="wc-name" name="name" required placeholder="e.g. Homepage Widget" />
+							</div>
+							<div class="doorsplit-row">
+								<div class="doorsplit-field">
+									<label for="wc-layout"><?php esc_html_e( 'Layout', 'doorsplit' ); ?></label>
+									<select id="wc-layout" name="layout">
+										<option value="card"><?php esc_html_e( 'Card Grid', 'doorsplit' ); ?></option>
+										<option value="list"><?php esc_html_e( 'List Rows', 'doorsplit' ); ?></option>
+										<option value="compact"><?php esc_html_e( 'Compact Text', 'doorsplit' ); ?></option>
+									</select>
+								</div>
+								<div class="doorsplit-field">
+									<label for="wc-theme"><?php esc_html_e( 'Theme', 'doorsplit' ); ?></label>
+									<select id="wc-theme" name="theme">
+										<option value="light"><?php esc_html_e( 'Light', 'doorsplit' ); ?></option>
+										<option value="dark"><?php esc_html_e( 'Dark', 'doorsplit' ); ?></option>
+									</select>
+								</div>
+								<div class="doorsplit-field">
+									<label for="wc-checkout"><?php esc_html_e( 'Checkout', 'doorsplit' ); ?></label>
+									<select id="wc-checkout" name="checkout">
+										<option value="popup"><?php esc_html_e( 'Inline Popup', 'doorsplit' ); ?></option>
+										<option value="redirect"><?php esc_html_e( 'Redirect', 'doorsplit' ); ?></option>
+									</select>
+								</div>
+							</div>
+							<div class="doorsplit-row">
+								<div class="doorsplit-field">
+									<label for="wc-accent-color"><?php esc_html_e( 'Accent Color', 'doorsplit' ); ?></label>
+									<input type="text" id="wc-accent-color" name="accent_color" placeholder="#2dd4bf" />
+								</div>
+								<div class="doorsplit-field">
+									<label for="wc-bg-color"><?php esc_html_e( 'Background Color', 'doorsplit' ); ?></label>
+									<input type="text" id="wc-bg-color" name="bg_color" placeholder="" />
+								</div>
+								<div class="doorsplit-field">
+									<label for="wc-text-color"><?php esc_html_e( 'Text Color', 'doorsplit' ); ?></label>
+									<input type="text" id="wc-text-color" name="text_color" placeholder="" />
+								</div>
+							</div>
+							<div class="doorsplit-row">
+								<div class="doorsplit-field">
+									<label for="wc-show-poster"><?php esc_html_e( 'Show Poster', 'doorsplit' ); ?></label>
+									<select id="wc-show-poster" name="show_poster">
+										<option value="true"><?php esc_html_e( 'Yes', 'doorsplit' ); ?></option>
+										<option value="false"><?php esc_html_e( 'No', 'doorsplit' ); ?></option>
+									</select>
+								</div>
+								<div class="doorsplit-field">
+									<label for="wc-show-description"><?php esc_html_e( 'Show Description', 'doorsplit' ); ?></label>
+									<select id="wc-show-description" name="show_description">
+										<option value="true"><?php esc_html_e( 'Yes', 'doorsplit' ); ?></option>
+										<option value="false"><?php esc_html_e( 'No', 'doorsplit' ); ?></option>
+									</select>
+								</div>
+								<div class="doorsplit-field">
+									<label for="wc-max-events"><?php esc_html_e( 'Max Events', 'doorsplit' ); ?></label>
+									<input type="number" id="wc-max-events" name="max_events" min="1" max="50" placeholder="50" />
+								</div>
+							</div>
+							<div class="doorsplit-form__actions">
+								<button type="submit" class="button button-primary"><?php esc_html_e( 'Save Configuration', 'doorsplit' ); ?></button>
+								<button type="button" class="button" id="doorsplit-wc-cancel"><?php esc_html_e( 'Cancel', 'doorsplit' ); ?></button>
+							</div>
+						</form>
+					</div>
+
+					<!-- Shortcode Builder -->
+					<div class="doorsplit-card">
+						<h2><?php esc_html_e( 'Embed Shortcode Builder', 'doorsplit' ); ?></h2>
+						<p><?php esc_html_e( 'Build a shortcode to embed events on any page or post. Configure the options below and copy the generated shortcode.', 'doorsplit' ); ?></p>
+
+						<div class="doorsplit-row">
+							<div class="doorsplit-field doorsplit-field--grow">
+								<label for="embed-source"><?php esc_html_e( 'Event Source', 'doorsplit' ); ?></label>
+								<select id="embed-source">
+									<option value="org"><?php esc_html_e( 'Organization (all events)', 'doorsplit' ); ?></option>
+									<option value="event"><?php esc_html_e( 'Single Event', 'doorsplit' ); ?></option>
+								</select>
+							</div>
+							<div class="doorsplit-field doorsplit-field--grow" id="embed-org-field">
+								<label for="embed-org-select"><?php esc_html_e( 'Organization', 'doorsplit' ); ?></label>
+								<select id="embed-org-select"></select>
+							</div>
+							<div class="doorsplit-field doorsplit-field--grow hidden" id="embed-event-field">
+								<label for="embed-event-select"><?php esc_html_e( 'Event', 'doorsplit' ); ?></label>
+								<select id="embed-event-select"></select>
+							</div>
 						</div>
 
-						<h3><?php esc_html_e( 'Show a Single Event', 'doorsplit' ); ?></h3>
-						<div class="doorsplit-code-group">
-							<label for="embed-event-select"><?php esc_html_e( 'Select event:', 'doorsplit' ); ?></label>
-							<select id="embed-event-select"></select>
-							<code id="embed-event-shortcode" class="doorsplit-code">[doorsplit_events event_id=""]</code>
-							<button type="button" class="button doorsplit-copy-btn" data-target="embed-event-shortcode"><?php esc_html_e( 'Copy', 'doorsplit' ); ?></button>
-						</div>
+						<details class="doorsplit-details" id="embed-options-details">
+							<summary><?php esc_html_e( 'Widget Options', 'doorsplit' ); ?></summary>
+							<div class="doorsplit-row">
+								<div class="doorsplit-field">
+									<label for="embed-layout"><?php esc_html_e( 'Layout', 'doorsplit' ); ?></label>
+									<select id="embed-layout">
+										<option value=""><?php esc_html_e( 'Default (card)', 'doorsplit' ); ?></option>
+										<option value="card"><?php esc_html_e( 'Card Grid', 'doorsplit' ); ?></option>
+										<option value="list"><?php esc_html_e( 'List Rows', 'doorsplit' ); ?></option>
+										<option value="compact"><?php esc_html_e( 'Compact Text', 'doorsplit' ); ?></option>
+									</select>
+								</div>
+								<div class="doorsplit-field">
+									<label for="embed-theme"><?php esc_html_e( 'Theme', 'doorsplit' ); ?></label>
+									<select id="embed-theme">
+										<option value=""><?php esc_html_e( 'Default (light)', 'doorsplit' ); ?></option>
+										<option value="light"><?php esc_html_e( 'Light', 'doorsplit' ); ?></option>
+										<option value="dark"><?php esc_html_e( 'Dark', 'doorsplit' ); ?></option>
+									</select>
+								</div>
+								<div class="doorsplit-field">
+									<label for="embed-checkout"><?php esc_html_e( 'Checkout', 'doorsplit' ); ?></label>
+									<select id="embed-checkout">
+										<option value=""><?php esc_html_e( 'Default (popup)', 'doorsplit' ); ?></option>
+										<option value="popup"><?php esc_html_e( 'Inline Popup', 'doorsplit' ); ?></option>
+										<option value="redirect"><?php esc_html_e( 'Redirect', 'doorsplit' ); ?></option>
+									</select>
+								</div>
+							</div>
+							<div class="doorsplit-row">
+								<div class="doorsplit-field">
+									<label for="embed-accent-color"><?php esc_html_e( 'Accent Color', 'doorsplit' ); ?></label>
+									<input type="text" id="embed-accent-color" placeholder="#2dd4bf" />
+								</div>
+								<div class="doorsplit-field">
+									<label for="embed-bg-color"><?php esc_html_e( 'Background Color', 'doorsplit' ); ?></label>
+									<input type="text" id="embed-bg-color" placeholder="" />
+								</div>
+								<div class="doorsplit-field">
+									<label for="embed-text-color"><?php esc_html_e( 'Text Color', 'doorsplit' ); ?></label>
+									<input type="text" id="embed-text-color" placeholder="" />
+								</div>
+							</div>
+							<div class="doorsplit-row">
+								<div class="doorsplit-field">
+									<label for="embed-show-poster"><?php esc_html_e( 'Show Poster', 'doorsplit' ); ?></label>
+									<select id="embed-show-poster">
+										<option value=""><?php esc_html_e( 'Default (yes)', 'doorsplit' ); ?></option>
+										<option value="true"><?php esc_html_e( 'Yes', 'doorsplit' ); ?></option>
+										<option value="false"><?php esc_html_e( 'No', 'doorsplit' ); ?></option>
+									</select>
+								</div>
+								<div class="doorsplit-field">
+									<label for="embed-show-description"><?php esc_html_e( 'Show Description', 'doorsplit' ); ?></label>
+									<select id="embed-show-description">
+										<option value=""><?php esc_html_e( 'Default (yes)', 'doorsplit' ); ?></option>
+										<option value="true"><?php esc_html_e( 'Yes', 'doorsplit' ); ?></option>
+										<option value="false"><?php esc_html_e( 'No', 'doorsplit' ); ?></option>
+									</select>
+								</div>
+								<div class="doorsplit-field">
+									<label for="embed-max-events"><?php esc_html_e( 'Max Events', 'doorsplit' ); ?></label>
+									<input type="number" id="embed-max-events" min="1" max="50" placeholder="50" />
+								</div>
+							</div>
+						</details>
 
-						<h3><?php esc_html_e( 'Shortcode Options', 'doorsplit' ); ?></h3>
+						<div class="doorsplit-shortcode-output">
+							<label><?php esc_html_e( 'Generated Shortcode', 'doorsplit' ); ?></label>
+							<div class="doorsplit-code-group">
+								<code id="embed-shortcode-output" class="doorsplit-code">[doorsplit_events]</code>
+								<button type="button" class="button doorsplit-copy-btn" data-target="embed-shortcode-output"><?php esc_html_e( 'Copy', 'doorsplit' ); ?></button>
+							</div>
+						</div>
+					</div>
+
+					<!-- Shortcode Reference -->
+					<div class="doorsplit-card">
+						<h2><?php esc_html_e( 'Shortcode Reference', 'doorsplit' ); ?></h2>
 						<table class="widefat striped">
 							<thead>
 								<tr>
@@ -406,12 +582,22 @@ class DoorSplit_Admin {
 								</tr>
 							</thead>
 							<tbody>
-								<tr><td><code>org_id</code></td><td><?php esc_html_e( 'Show all upcoming events for this organization.', 'doorsplit' ); ?></td></tr>
-								<tr><td><code>event_id</code></td><td><?php esc_html_e( 'Show a single event.', 'doorsplit' ); ?></td></tr>
+								<tr><td><code>org_id</code></td><td><?php esc_html_e( 'Organization UUID — show all upcoming events.', 'doorsplit' ); ?></td></tr>
+								<tr><td><code>org_slug</code></td><td><?php esc_html_e( 'Organization slug — alternative to org_id.', 'doorsplit' ); ?></td></tr>
+								<tr><td><code>event_id</code></td><td><?php esc_html_e( 'Show a single specific event.', 'doorsplit' ); ?></td></tr>
+								<tr><td><code>layout</code></td><td><?php esc_html_e( '"card" (default), "list", or "compact".', 'doorsplit' ); ?></td></tr>
 								<tr><td><code>theme</code></td><td><?php esc_html_e( '"light" (default) or "dark".', 'doorsplit' ); ?></td></tr>
+								<tr><td><code>accent_color</code></td><td><?php esc_html_e( 'CSS color for buttons and accents (e.g. "#2dd4bf").', 'doorsplit' ); ?></td></tr>
+								<tr><td><code>bg_color</code></td><td><?php esc_html_e( 'Custom background color.', 'doorsplit' ); ?></td></tr>
+								<tr><td><code>text_color</code></td><td><?php esc_html_e( 'Custom text color.', 'doorsplit' ); ?></td></tr>
+								<tr><td><code>show_poster</code></td><td><?php esc_html_e( 'Show event poster images — "true" (default) or "false".', 'doorsplit' ); ?></td></tr>
+								<tr><td><code>show_description</code></td><td><?php esc_html_e( 'Show event description — "true" (default) or "false".', 'doorsplit' ); ?></td></tr>
+								<tr><td><code>max_events</code></td><td><?php esc_html_e( 'Maximum number of events to display (default 50).', 'doorsplit' ); ?></td></tr>
+								<tr><td><code>checkout</code></td><td><?php esc_html_e( '"popup" (default) — inline checkout, or "redirect" to DoorSplit.', 'doorsplit' ); ?></td></tr>
 							</tbody>
 						</table>
 					</div>
+
 				</div>
 
 				<!-- Account -->

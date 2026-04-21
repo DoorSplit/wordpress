@@ -189,10 +189,12 @@
     var eventOrgFilter = $('#doorsplit-event-org-filter');
     var eventOrgField = $('#event-org');
     var embedOrgSelect = $('#embed-org-select');
+    var wcOrgSelect = $('#doorsplit-wc-org-select');
 
     eventOrgFilter.find('option:not(:first)').remove();
     eventOrgField.empty();
     embedOrgSelect.empty();
+    wcOrgSelect.find('option:not(:first)').remove();
 
     embedOrgSelect.append('<option value="">— Select —</option>');
     items.forEach(function (org) {
@@ -205,6 +207,15 @@
       eventOrgFilter.append(opt);
       eventOrgField.append(opt);
       embedOrgSelect.append(opt);
+      wcOrgSelect.append(
+        '<option value="' +
+          escHtml(org.org_id) +
+          '" data-slug="' +
+          escHtml(org.slug || '') +
+          '">' +
+          escHtml(org.name) +
+          '</option>'
+      );
     });
   }
 
@@ -479,24 +490,328 @@
   });
 
   /* ================================================================
-   * EMBED HELPERS
+   * WIDGET CONFIGURATIONS
    * ================================================================ */
 
-  $(document).on('change', '#embed-org-select', function () {
-    var val = $(this).val();
-    $('#embed-org-shortcode').text(
-      val ? '[doorsplit_events org_id="' + val + '"]' : '[doorsplit_events org_id=""]'
+  var widgetConfigsCache = [];
+
+  function loadWidgetConfigs(orgId) {
+    var list = $('#doorsplit-wc-list');
+    if (!orgId) {
+      list.html(
+        '<p class="doorsplit-empty">Select an organization to view its widget configurations.</p>'
+      );
+      $('#doorsplit-wc-create-btn').prop('disabled', true);
+      return;
+    }
+    list.html('<p class="doorsplit-loading">Loading…</p>');
+    api('GET', '/organizations/' + orgId + '/widget-configs')
+      .done(function (res) {
+        var items = (res.data && res.data.items) || res.data || [];
+        if (!Array.isArray(items)) items = [];
+        widgetConfigsCache = items;
+        renderWidgetConfigList(items, orgId);
+        $('#doorsplit-wc-create-btn').prop('disabled', items.length >= 3);
+      })
+      .fail(function () {
+        list.html(
+          '<p class="doorsplit-empty">Could not load widget configurations.</p>'
+        );
+        $('#doorsplit-wc-create-btn').prop('disabled', false);
+      });
+  }
+
+  function renderWidgetConfigList(items, orgId) {
+    var list = $('#doorsplit-wc-list');
+    if (!items.length) {
+      list.html(
+        '<p class="doorsplit-empty">No widget configurations yet. Create one to save your preferred layout and theme settings.</p>'
+      );
+      return;
+    }
+    var html = '';
+    items.forEach(function (cfg) {
+      var config = cfg.config || {};
+      var tags = [];
+      if (config.layout) tags.push(config.layout);
+      if (config.theme) tags.push(config.theme);
+      if (config.accent_color) tags.push(config.accent_color);
+      if (config.checkout) tags.push(config.checkout);
+
+      html +=
+        '<div class="doorsplit-list-item" data-config-id="' +
+        escHtml(cfg.config_id) +
+        '">' +
+        '<div class="doorsplit-list-item__info">' +
+        '<p class="doorsplit-list-item__title">' +
+        escHtml(cfg.name) +
+        '</p>' +
+        '<p class="doorsplit-list-item__meta">' +
+        (tags.length ? escHtml(tags.join(' · ')) : 'Default settings') +
+        ' · Updated ' +
+        formatDate(cfg.updated_at || cfg.created_at) +
+        '</p>' +
+        '</div>' +
+        '<div class="doorsplit-list-item__actions">' +
+        '<button class="button doorsplit-wc-use" data-config-id="' +
+        escHtml(cfg.config_id) +
+        '" title="Apply to shortcode builder">Use</button>' +
+        '<button class="button doorsplit-wc-edit" data-config-id="' +
+        escHtml(cfg.config_id) +
+        '" data-org-id="' +
+        escHtml(orgId) +
+        '">Edit</button>' +
+        '<button class="button button-link-delete doorsplit-wc-delete" data-config-id="' +
+        escHtml(cfg.config_id) +
+        '" data-org-id="' +
+        escHtml(orgId) +
+        '">Delete</button>' +
+        '</div>' +
+        '</div>';
+    });
+    list.html(html);
+  }
+
+  // Org select for widget configs
+  $(document).on('change', '#doorsplit-wc-org-select', function () {
+    var orgId = $(this).val();
+    $('#doorsplit-wc-form-card').addClass('hidden');
+    loadWidgetConfigs(orgId);
+  });
+
+  // Create button
+  $(document).on('click', '#doorsplit-wc-create-btn', function () {
+    var orgId = $('#doorsplit-wc-org-select').val();
+    if (!orgId) return;
+    $('#doorsplit-wc-form')[0].reset();
+    $('[name="wc_config_id"]').val('');
+    $('[name="wc_org_id"]').val(orgId);
+    $('#wc-layout').val('card');
+    $('#wc-theme').val('light');
+    $('#wc-checkout').val('popup');
+    $('#wc-show-poster').val('true');
+    $('#wc-show-description').val('true');
+    $('#doorsplit-wc-form-title').text('New Widget Configuration');
+    $('#doorsplit-wc-form-card').removeClass('hidden');
+  });
+
+  // Cancel
+  $(document).on('click', '#doorsplit-wc-cancel', function () {
+    $('#doorsplit-wc-form-card').addClass('hidden');
+  });
+
+  // Edit
+  $(document).on('click', '.doorsplit-wc-edit', function () {
+    var configId = $(this).data('config-id');
+    var orgId = $(this).data('org-id');
+    var cfg = widgetConfigsCache.find(function (c) {
+      return c.config_id === configId;
+    });
+    if (!cfg) return;
+
+    var config = cfg.config || {};
+    $('[name="wc_config_id"]').val(cfg.config_id);
+    $('[name="wc_org_id"]').val(orgId);
+    $('#wc-name').val(cfg.name);
+    $('#wc-layout').val(config.layout || 'card');
+    $('#wc-theme').val(config.theme || 'light');
+    $('#wc-checkout').val(config.checkout || 'popup');
+    $('#wc-accent-color').val(config.accent_color || '');
+    $('#wc-bg-color').val(config.bg_color || '');
+    $('#wc-text-color').val(config.text_color || '');
+    $('#wc-show-poster').val(
+      config.show_poster === false ? 'false' : 'true'
+    );
+    $('#wc-show-description').val(
+      config.show_description === false ? 'false' : 'true'
+    );
+    $('#wc-max-events').val(config.max_events || '');
+    $('#doorsplit-wc-form-title').text('Edit Widget Configuration');
+    $('#doorsplit-wc-form-card').removeClass('hidden');
+  });
+
+  // Use — apply saved config settings to shortcode builder
+  $(document).on('click', '.doorsplit-wc-use', function () {
+    var configId = $(this).data('config-id');
+    var cfg = widgetConfigsCache.find(function (c) {
+      return c.config_id === configId;
+    });
+    if (!cfg) return;
+
+    var config = cfg.config || {};
+    var orgId = $('#doorsplit-wc-org-select').val();
+
+    $('#embed-source').val('org').trigger('change');
+    $('#embed-org-select').val(orgId);
+    $('#embed-layout').val(config.layout || '');
+    $('#embed-theme').val(config.theme || '');
+    $('#embed-checkout').val(config.checkout || '');
+    $('#embed-accent-color').val(config.accent_color || '');
+    $('#embed-bg-color').val(config.bg_color || '');
+    $('#embed-text-color').val(config.text_color || '');
+    $('#embed-show-poster').val(
+      config.show_poster === false ? 'false' : ''
+    );
+    $('#embed-show-description').val(
+      config.show_description === false ? 'false' : ''
+    );
+    $('#embed-max-events').val(config.max_events || '');
+    $('#embed-options-details').attr('open', true);
+
+    updateShortcodeOutput();
+
+    var panel = $('#doorsplit-panel-embed');
+    showNotice(
+      panel,
+      'Applied "' + cfg.name + '" settings to shortcode builder below.',
+      'success'
     );
   });
 
-  $(document).on('change', '#embed-event-select', function () {
-    var val = $(this).val();
-    $('#embed-event-shortcode').text(
-      val
-        ? '[doorsplit_events event_id="' + val + '"]'
-        : '[doorsplit_events event_id=""]'
-    );
+  // Delete
+  $(document).on('click', '.doorsplit-wc-delete', function () {
+    if (!confirm('Delete this widget configuration?')) return;
+    var configId = $(this).data('config-id');
+    var orgId = $(this).data('org-id');
+    var panel = $('#doorsplit-panel-embed');
+    api('DELETE', '/organizations/' + orgId + '/widget-configs/' + configId)
+      .done(function () {
+        showNotice(panel, 'Configuration deleted.', 'success');
+        loadWidgetConfigs(orgId);
+      })
+      .fail(function (xhr) {
+        var msg =
+          (xhr.responseJSON && xhr.responseJSON.data) ||
+          'Failed to delete configuration.';
+        showNotice(panel, msg, 'error');
+      });
   });
+
+  // Save
+  $(document).on('submit', '#doorsplit-wc-form', function (e) {
+    e.preventDefault();
+    var configId = $('[name="wc_config_id"]').val();
+    var orgId = $('[name="wc_org_id"]').val();
+    var panel = $('#doorsplit-panel-embed');
+
+    var config = {
+      layout: $('#wc-layout').val(),
+      theme: $('#wc-theme').val(),
+      checkout: $('#wc-checkout').val(),
+      show_poster: $('#wc-show-poster').val() === 'true',
+      show_description: $('#wc-show-description').val() === 'true',
+    };
+
+    var accentColor = $('#wc-accent-color').val().trim();
+    if (accentColor) config.accent_color = accentColor;
+
+    var bgColor = $('#wc-bg-color').val().trim();
+    if (bgColor) config.bg_color = bgColor;
+
+    var textColor = $('#wc-text-color').val().trim();
+    if (textColor) config.text_color = textColor;
+
+    var maxEvents = $('#wc-max-events').val();
+    if (maxEvents) config.max_events = parseInt(maxEvents, 10);
+
+    var payload = {
+      name: $('#wc-name').val(),
+      config: config,
+    };
+
+    var method = configId ? 'PUT' : 'POST';
+    var path = '/organizations/' + orgId + '/widget-configs';
+    if (configId) path += '/' + configId;
+
+    api(method, path, payload)
+      .done(function () {
+        $('#doorsplit-wc-form-card').addClass('hidden');
+        showNotice(panel, 'Configuration saved.', 'success');
+        loadWidgetConfigs(orgId);
+      })
+      .fail(function (xhr) {
+        var msg =
+          (xhr.responseJSON && xhr.responseJSON.data) ||
+          'Failed to save configuration.';
+        showNotice(panel, msg, 'error');
+      });
+  });
+
+  /* ================================================================
+   * EMBED SHORTCODE BUILDER
+   * ================================================================ */
+
+  function updateShortcodeOutput() {
+    var source = $('#embed-source').val();
+    var parts = [];
+
+    if (source === 'org') {
+      var orgId = $('#embed-org-select').val();
+      if (orgId) {
+        var orgOpt = $(
+          '#embed-org-select option[value="' + orgId + '"]'
+        );
+        parts.push('org_id="' + orgId + '"');
+      }
+    } else {
+      var eventId = $('#embed-event-select').val();
+      if (eventId) {
+        parts.push('event_id="' + eventId + '"');
+      }
+    }
+
+    var layout = $('#embed-layout').val();
+    if (layout) parts.push('layout="' + layout + '"');
+
+    var theme = $('#embed-theme').val();
+    if (theme) parts.push('theme="' + theme + '"');
+
+    var checkout = $('#embed-checkout').val();
+    if (checkout) parts.push('checkout="' + checkout + '"');
+
+    var accentColor = $('#embed-accent-color').val().trim();
+    if (accentColor) parts.push('accent_color="' + accentColor + '"');
+
+    var bgColor = $('#embed-bg-color').val().trim();
+    if (bgColor) parts.push('bg_color="' + bgColor + '"');
+
+    var textColor = $('#embed-text-color').val().trim();
+    if (textColor) parts.push('text_color="' + textColor + '"');
+
+    var showPoster = $('#embed-show-poster').val();
+    if (showPoster) parts.push('show_poster="' + showPoster + '"');
+
+    var showDescription = $('#embed-show-description').val();
+    if (showDescription)
+      parts.push('show_description="' + showDescription + '"');
+
+    var maxEvents = $('#embed-max-events').val();
+    if (maxEvents) parts.push('max_events="' + maxEvents + '"');
+
+    var shortcode = '[doorsplit_events' +
+      (parts.length ? ' ' + parts.join(' ') : '') +
+      ']';
+    $('#embed-shortcode-output').text(shortcode);
+  }
+
+  // Source toggle
+  $(document).on('change', '#embed-source', function () {
+    var isOrg = $(this).val() === 'org';
+    $('#embed-org-field').toggleClass('hidden', !isOrg);
+    $('#embed-event-field').toggleClass('hidden', isOrg);
+    updateShortcodeOutput();
+  });
+
+  // Rebuild shortcode on any change in the builder
+  $(document).on(
+    'change input',
+    '#embed-org-select, #embed-event-select, #embed-layout, #embed-theme, ' +
+      '#embed-checkout, #embed-accent-color, #embed-bg-color, #embed-text-color, ' +
+      '#embed-show-poster, #embed-show-description, #embed-max-events',
+    function () {
+      updateShortcodeOutput();
+    }
+  );
 
   /* ================================================================
    * ACCOUNT

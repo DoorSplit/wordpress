@@ -3,7 +3,7 @@
  * Plugin Name: DoorSplit
  * Plugin URI:  https://doorsplit.app
  * Description: Manage your DoorSplit organizations and events, and embed upcoming event listings with ticket links on your WordPress site.
- * Version:     1.0.0
+ * Version:     1.1.0
  * Author:      DoorSplit
  * Author URI:  https://doorsplit.app
  * License:     GPL-2.0-or-later
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'DOORSPLIT_VERSION', '1.0.0' );
+define( 'DOORSPLIT_VERSION', '1.1.0' );
 define( 'DOORSPLIT_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DOORSPLIT_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'DOORSPLIT_API_BASE', 'https://api.doorsplit.app' );

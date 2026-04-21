@@ -301,6 +301,32 @@
 	font-weight: 500;
 }
 
+/* Shortcode output */
+.doorsplit-shortcode-output {
+	margin-top: 20px;
+	padding-top: 16px;
+	border-top: 1px solid var(--ds-border);
+}
+
+.doorsplit-shortcode-output > label {
+	display: block;
+	font-weight: 600;
+	margin-bottom: 8px;
+	font-size: 13px;
+}
+
+.doorsplit-shortcode-output .doorsplit-code {
+	flex: 1;
+	min-width: 0;
+	word-break: break-all;
+}
+
+/* Widget config Use button */
+.doorsplit-wc-use {
+	color: var(--ds-primary) !important;
+	border-color: var(--ds-primary) !important;
+}
+
 /* Override WP button to use DS branding where appropriate */
 .doorsplit-wrap .button-primary {
 	background: var(--ds-primary);
